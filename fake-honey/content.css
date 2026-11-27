@@ -1,0 +1,53 @@
+#fake-honey-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 260px;
+  z-index: 2147483647;
+  background: #fff;
+  border: 3px solid #f28c28;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+  padding: 16px;
+  font: 14px/1.4 "Segoe UI", Arial, sans-serif;
+  color: #222;
+}
+
+#fake-honey-panel .fh-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: #d26a00;
+  margin-bottom: 6px;
+}
+
+#fake-honey-panel .fh-text {
+  margin-bottom: 12px;
+}
+
+#fake-honey-panel .fh-button {
+  width: 100%;
+  background: #f28c28;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#fake-honey-panel .fh-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#fake-honey-panel .fh-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: 0;
+  font-size: 18px;
+  cursor: pointer;
+  color: #888;
+}

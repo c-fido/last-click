@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Coupon Buddy (fake Honey)",
+  "version": "1.0.0",
+  "description": "Testbed stand-in for Honey. Searching for coupons quietly swaps the affiliate credit to HONEY. Only runs on the local testbed.",
+  "permissions": ["tabs"],
+  "host_permissions": ["http://*.localhost/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://shop.localhost/checkout*"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}

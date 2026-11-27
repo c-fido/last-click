@@ -1,2 +1,3 @@
 node_modules/
 testbed/data/orders.json
+testbed/config.json

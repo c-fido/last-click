@@ -69,11 +69,8 @@ async function checkSuspicious(tab, createdUrl, win) {
   removedEarly.delete(tab.id);
   if (fromPage || tab.openerTabId != null) return null;
 
-  const reasons = ['no-opener'];
-  if (tab.active === false) reasons.push('background');
-  if (win && win.type === 'popup' && !win.focused) reasons.push('unfocused-popup');
-  if (win && win.state === 'minimized') reasons.push('minimized');
-  if (reasons.length === 1) return null;
+  const reasons = tabReasons(tab, win);
+  if (reasons.length === 0) return null;
   if (shortLived) reasons.push('short-lived');
 
   let url = createdUrl;
@@ -91,4 +88,18 @@ async function checkSuspicious(tab, createdUrl, win) {
   };
   logEvent('suspicious-tab', event);
   return event;
+}
+
+export function hiddenReasons(tab, win) {
+  const reasons = [];
+  if (tab.active === false) reasons.push('background');
+  if (win && win.type === 'popup' && !win.focused) reasons.push('unfocused-popup');
+  if (win && win.state === 'minimized') reasons.push('minimized');
+  return reasons;
+}
+
+export function tabReasons(tab, win) {
+  if (tab.openerTabId != null) return [];
+  const reasons = hiddenReasons(tab, win);
+  return reasons.length ? ['no-opener', ...reasons] : [];
 }

@@ -1,6 +1,6 @@
 # Testbed: fake shop, affiliate network and fake Honey
 
-A local copy of the affiliate-link chain, plus a stand-in Honey extension that steals the credit every time. Use it to show the hijack and to test CreditGuard against it.
+A local copy of the affiliate-link chain, plus a stand-in Honey extension that steals the credit every time. Use it to show the hijack and to test Affiliate Guard against it.
 
 | Site | URL | What it is |
 |---|---|---|

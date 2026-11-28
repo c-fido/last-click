@@ -1,4 +1,4 @@
-import { matchAffiliate, cookieAffiliate } from './shared/affiliateRules.js';
+import { matchAffiliate, cookieAffiliate, creditId } from './shared/affiliateRules.js';
 
 const CORRELATION_MS = 1000;
 const MERGE_MS = 1500;
@@ -15,15 +15,6 @@ function hostOf(url) {
 
 export function headerCookieName(header) {
   return header.split(';', 1)[0].split('=', 1)[0].trim();
-}
-
-export function creditId(cookie) {
-  if (cookie.affiliate !== 'Testbed' || cookie.name !== 'net_click') return cookie.value;
-  try {
-    return decodeURIComponent(cookie.value).split(':', 1)[0];
-  } catch {
-    return cookie.value;
-  }
 }
 
 function claimsFrom(event) {

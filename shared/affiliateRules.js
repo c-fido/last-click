@@ -61,3 +61,12 @@ export function cookieAffiliate(name, domain = '') {
   }
   return null;
 }
+
+export function creditId(cookie) {
+  if (cookie.affiliate !== 'Testbed' || cookie.name !== 'net_click') return cookie.value;
+  try {
+    return decodeURIComponent(cookie.value).split(':', 1)[0];
+  } catch {
+    return cookie.value;
+  }
+}

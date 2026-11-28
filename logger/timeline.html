@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout timeline</title>
+<link rel="stylesheet" href="timeline.css">
+</head>
+<body>
+  <header>
+    <h1>Checkout timeline</h1>
+    <select id="session" aria-label="Session"></select>
+    <button id="refresh">Refresh</button>
+    <button id="delete">Delete session</button>
+  </header>
+  <section id="summary"></section>
+  <div class="tools">
+    <label><input type="checkbox" id="affiliate-only"> Affiliate and suspicious events only</label>
+    <span class="spacer"></span>
+    <label><input type="checkbox" id="raw"> Export raw values (may contain login cookies)</label>
+    <button id="export-json">Export JSON</button>
+    <button id="export-csv">Export CSV</button>
+    <button id="copy-summary">Copy summary</button>
+  </div>
+  <p id="message" role="status"></p>
+  <table>
+    <thead><tr><th>Time</th><th>Type</th><th>Tab</th><th>Details</th><th>Credit holder</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script src="timeline.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+{
+  "session": {
+    "endedAt": 1795902473863,
+    "eventCount": 19,
+    "id": "1795902468569",
+    "label": "testbed-fetch-cookie",
+    "startedAt": 1795902468569
+  },
+  "redacted": true,
+  "changes": [
+    {
+      "seq": 16,
+      "t": 1795902470813,
+      "dt": 2244,
+      "domain": "network.localhost",
+      "from": "CREATOR123",
+      "to": "HONEY",
+      "evidence": [
+        "cookie"
+      ],
+      "source": {
+        "kind": "unseen",
+        "text": "no visible request"
+      }
+    },
+    {
+      "seq": 17,
+      "t": 1795902470815,
+      "dt": 2246,
+      "domain": "shop.localhost",
+      "from": "CREATOR123",
+      "to": "HONEY",
+      "evidence": [
+        "cookie"
+      ],
+      "source": {
+        "kind": "unseen",
+        "text": "no visible request"
+      }
+    }
+  ],
+  "events": [
+    {
+      "affiliateCookies": [],
+      "dt": 1,
+      "extensions": [
+        {
+          "couponLike": true,
+          "enabled": true,
+          "hostPermissions": [
+            "http://*.localhost/*"
+          ],
+          "id": "ffiffkjiccfbnopoaoijeledfggnkcai",
+          "installType": "development",
+          "name": "Coupon Buddy (fake Honey)",
+          "permissions": [
+            "tabs"
+          ],
+          "version": "1.0.0"
+        }
+      ],
+      "label": "testbed-fetch-cookie",
+      "seq": 1,
+      "t": 1795902468570,
+      "type": "session-start",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36"
+    },
+    {
+      "affiliate": null,
+      "dt": 17,
+      "frameId": 0,
+      "seq": 2,
+      "t": 1795902468586,
+      "tabId": 1377504219,
+      "transitionQualifiers": [],
+      "transitionType": "typed",
+      "type": "navigation",
+      "url": "http://creator.localhost:3001/"
+    },
+    {
+      "affiliateCookies": [
+        "net_click=CREATOR123%3A2d168e51-f35d-4a50-b44e-541835c6f4a4; Max-Age=2592000; Path=/; Expires=Mon, 28 Dec 2026 21:47:48 GMT; SameSite=Lax"
+      ],
+      "cookies": [
+        "net_click=CREATOR123%3A2d168e51-f35d-4a50-b44e-541835c6f4a4; Max-Age=2592000; Path=/; Expires=Mon, 28 Dec 2026 21:47:48 GMT; SameSite=Lax"
+      ],
+      "dt": 60,
+      "frameId": 0,
+      "initiator": "http://creator.localhost:3001",
+      "requestType": "main_frame",
+      "seq": 3,
+      "statusCode": 302,
+      "t": 1795902468629,
+      "tabId": 1377504219,
+      "type": "set-cookie-header",
+      "url": "http://network.localhost:3002/click?aff=CREATOR123&dest=%5Bredacted+34+chars%5D"
+    },
+    {
+      "affiliate": {
+        "id": "CREATOR123",
+        "network": "Testbed",
+        "param": "aff"
+      },
+      "dt": 60,
+      "frameId": 0,
+      "initiator": "http://creator.localhost:3001",
+      "redirectUrl": "http://shop.localhost:3003/landing?ref=CREATOR123",
+      "requestType": "main_frame",
+      "seq": 4,
+      "statusCode": 302,
+      "t": 1795902468629,
+      "tabId": 1377504219,
+      "type": "redirect",
+      "url": "http://network.localhost:3002/click?aff=CREATOR123&dest=%5Bredacted+34+chars%5D"
+    },
+    {
+      "affiliate": "Testbed",
+      "cause": "explicit",
+      "changed": true,
+      "domain": "network.localhost",
+      "dt": 62,
+      "expirationDate": 1798494468.629322,
+      "hostOnly": true,
+      "httpOnly": false,
+      "name": "net_click",
+      "oldValue": null,
+      "path": "/",
+      "removed": false,
+      "sameSite": "lax",
+      "secure": false,
+      "seq": 5,
+      "session": false,
+      "storeId": "0",
+      "t": 1795902468631,
+      "type": "cookie-set",
+      "value": "CREATOR123%3A2d168e51-f35d-4a50-b44e-541835c6f4a4"
+    },
+    {
+      "affiliateCookies": [
+        "aff_id=CREATOR123; Max-Age=2592000; Path=/; Expires=Mon, 28 Dec 2026 21:47:48 GMT; SameSite=Lax"
+      ],
+      "cookies": [
+        "aff_id=CREATOR123; Max-Age=2592000; Path=/; Expires=Mon, 28 Dec 2026 21:47:48 GMT; SameSite=Lax"
+      ],
+      "dt": 65,
+      "frameId": 0,
+      "initiator": "http://creator.localhost:3001",
+      "requestType": "main_frame",
+      "seq": 6,
+      "statusCode": 302,
+      "t": 1795902468634,
+      "tabId": 1377504219,
+      "type": "set-cookie-header",
+      "url": "http://shop.localhost:3003/landing?ref=CREATOR123"
+    },
+    {
+      "affiliate": {
+        "id": "CREATOR123",
+        "network": "Testbed",
+        "param": "ref"
+      },
+      "dt": 65,
+      "frameId": 0,
+      "initiator": "http://creator.localhost:3001",
+      "redirectUrl": "http://shop.localhost:3003/product",
+      "requestType": "main_frame",
+      "seq": 7,
+      "statusCode": 302,
+      "t": 1795902468634,
+      "tabId": 1377504219,
+      "type": "redirect",
+      "url": "http://shop.localhost:3003/landing?ref=CREATOR123"
+    },
+    {
+      "affiliate": "Testbed",
+      "cause": "explicit",
+      "changed": true,
+      "domain": "shop.localhost",
+      "dt": 66,
+      "expirationDate": 1798494468.634061,
+      "hostOnly": true,
+      "httpOnly": false,
+      "name": "aff_id",
+      "oldValue": null,
+      "path": "/",
+      "removed": false,
+      "sameSite": "lax",
+      "secure": false,
+      "seq": 8,
+      "session": false,
+      "storeId": "0",
+      "t": 1795902468635,
+      "type": "cookie-set",
+      "value": "CREATOR123"
+    },
+    {
+      "affiliate": null,
+      "dt": 131,
+      "frameId": 0,
+      "seq": 9,
+      "t": 1795902468700,
+      "tabId": 1377504219,
+      "transitionQualifiers": [
+        "server_redirect"
+      ],
+      "transitionType": "link",
+      "type": "navigation",
+      "url": "http://shop.localhost:3003/product"
+    },
+    {
+      "affiliate": null,
+      "dt": 160,
+      "frameId": 0,
+      "seq": 10,
+      "t": 1795902468729,
+      "tabId": 1377504219,
+      "transitionQualifiers": [],
+      "transitionType": "typed",
+      "type": "navigation",
+      "url": "http://shop.localhost:3003/product"
+    },
+    {
+      "affiliateCookies": [],
+      "cookies": [
+        "shop_sid=[redacted]"
+      ],
+      "dt": 185,
+      "frameId": 0,
+      "initiator": "http://shop.localhost:3003",
+      "requestType": "main_frame",
+      "seq": 11,
+      "statusCode": 303,
+      "t": 1795902468754,
+      "tabId": 1377504219,
+      "type": "set-cookie-header",
+      "url": "http://shop.localhost:3003/cart/add"
+    },
+    {
+      "affiliate": null,
+      "dt": 185,
+      "frameId": 0,
+      "initiator": "http://shop.localhost:3003",
+      "redirectUrl": "http://shop.localhost:3003/cart",
+      "requestType": "main_frame",
+      "seq": 12,
+      "statusCode": 303,
+      "t": 1795902468754,
+      "tabId": 1377504219,
+      "type": "redirect",
+      "url": "http://shop.localhost:3003/cart/add"
+    },
+    {
+      "affiliate": null,
+      "cause": "explicit",
+      "changed": true,
+      "domain": "shop.localhost",
+      "dt": 186,
+      "expirationDate": null,
+      "hostOnly": true,
+      "httpOnly": true,
+      "name": "shop_sid",
+      "oldValue": null,
+      "path": "/",
+      "removed": false,
+      "sameSite": "lax",
+      "secure": false,
+      "seq": 13,
+      "session": true,
+      "storeId": "0",
+      "t": 1795902468755,
+      "type": "cookie-set",
+      "value": "[redacted 84 chars]"
+    },
+    {
+      "affiliate": null,
+      "dt": 196,
+      "frameId": 0,
+      "seq": 14,
+      "t": 1795902468765,
+      "tabId": 1377504219,
+      "transitionQualifiers": [
+        "server_redirect"
+      ],
+      "transitionType": "form_submit",
+      "type": "navigation",
+      "url": "http://shop.localhost:3003/cart"
+    },
+    {
+      "affiliate": null,
+      "dt": 2213,
+      "frameId": 0,
+      "seq": 15,
+      "t": 1795902470782,
+      "tabId": 1377504219,
+      "transitionQualifiers": [],
+      "transitionType": "typed",
+      "type": "navigation",
+      "url": "http://shop.localhost:3003/checkout"
+    },
+    {
+      "affiliate": "Testbed",
+      "cause": "explicit",
+      "changed": true,
+      "domain": "network.localhost",
+      "dt": 2244,
+      "expirationDate": 1798494470.812236,
+      "hostOnly": true,
+      "httpOnly": false,
+      "name": "net_click",
+      "oldValue": "CREATOR123%3A2d168e51-f35d-4a50-b44e-541835c6f4a4",
+      "path": "/",
+      "removed": false,
+      "sameSite": "lax",
+      "secure": false,
+      "seq": 16,
+      "session": false,
+      "storeId": "0",
+      "t": 1795902470813,
+      "type": "cookie-set",
+      "value": "HONEY%3A38c73288-152d-4acc-b56e-265f488b4da0"
+    },
+    {
+      "affiliate": "Testbed",
+      "cause": "explicit",
+      "changed": true,
+      "domain": "shop.localhost",
+      "dt": 2246,
+      "expirationDate": 1798494470.814668,
+      "hostOnly": true,
+      "httpOnly": false,
+      "name": "aff_id",
+      "oldValue": "CREATOR123",
+      "path": "/",
+      "removed": false,
+      "sameSite": "lax",
+      "secure": false,
+      "seq": 17,
+      "session": false,
+      "storeId": "0",
+      "t": 1795902470815,
+      "type": "cookie-set",
+      "value": "HONEY"
+    },
+    {
+      "affiliate": null,
+      "dt": 5278,
+      "frameId": 0,
+      "seq": 18,
+      "t": 1795902473847,
+      "tabId": 1377504219,
+      "transitionQualifiers": [],
+      "transitionType": "form_submit",
+      "type": "navigation",
+      "url": "http://shop.localhost:3003/order"
+    },
+    {
+      "dt": 5291,
+      "seq": 19,
+      "t": 1795902473860,
+      "type": "session-stop"
+    }
+  ]
+}

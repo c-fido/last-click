@@ -20,6 +20,8 @@ Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpack
 2. Do the checkout.
 3. Click **Stop recording**.
 
+4. Click **Open timeline** to see the recording.
+
 Rule tests: open `chrome-extension://<logger id>/tests.html`.
 
 ## What it records
@@ -36,15 +38,35 @@ Rule tests: open `chrome-extension://<logger id>/tests.html`.
 | `suspicious-tab` | A tab that no page opened, which is in the background or in an unfocused popup |
 | `extension-enabled`, `-disabled`, `-installed`, `-uninstalled` | Extensions change during recording |
 
-## What it sees from each fake Honey variant
+## Timeline
 
-Tested 11/27 against the testbed (cookie mode):
+- The summary lists each credit change, what caused it, and the evidence (a cookie, a link, or both).
+- A holder marked **inferred from link** is a guess from an affiliate link. The shop may have stored something else, so check it against the ledger.
+- A change is not always a hijack. A second creator's link shows up as a change too, via "page navigation".
+- Real networks often store a click ID instead of an affiliate name, so a change there may only mean a new click.
 
-| Variant | Credit cookie change | Suspicious tab | Hijack redirect + `Set-Cookie` |
-|---|---|---|---|
-| bgTab | CREATOR123 → HONEY | yes (`background`, `short-lived`) | yes, in the hidden tab |
-| popup | CREATOR123 → HONEY | yes (`unfocused-popup`, `short-lived`) | yes, in the popup |
-| iframe | CREATOR123 → HONEY | no | yes, as a `sub_frame` of the checkout tab |
-| fetch | CREATOR123 → HONEY | no | **no**: Chrome hides other extensions' requests |
+Exports are redacted by default: values of non-affiliate cookies, query parameters other than the affiliate ID, and non-coupon extensions are removed. URL paths and affiliate cookie values are kept, so check real-store exports before committing them. **Export raw values** turns redaction off and can include login cookies.
 
-The cookie change is the only signal that catches all four. In server mode the credit isn't in a cookie at all, so a `fetch` hijack leaves no trace the logger can see.
+## Results from each fake Honey variant
+
+Run 11/28 in headless Chrome 126. Exports are in `report/captures/`, screenshots in `report/screenshots/`.
+
+| Variant | Mode | Shop cookie change | Network cookie change | Suspicious tab | Hijack request seen |
+|---|---|---|---|---|---|
+| bgTab | cookie | yes | yes | yes | yes |
+| popup | cookie | yes | yes | yes | yes |
+| iframe | cookie | yes | no | no | yes, in a frame |
+| fetch | cookie | yes | yes | no | no |
+| bgTab | server | no | yes | yes | yes |
+| popup | server | no | yes | yes | yes |
+| iframe | server | no | no | no | yes, in a frame |
+| fetch | server | no | yes | no | no |
+
+No single signal catches all eight:
+
+- In cookie mode, the shop cookie change catches every variant.
+- In server mode, `iframe` shows up only as requests, and `fetch` only as the network's `net_click` cookie changing. A network that set no cookie would leave `fetch` with no signal here.
+- For `fetch` in server mode the timeline still shows the shop's holder as CREATOR123 (inferred) while the ledger pays HONEY.
+- No request from another extension's background script appeared in any run.
+
+Controls: without clicking fake Honey there were no credit changes in either mode, and a ctrl-clicked creator link wasn't flagged as suspicious.

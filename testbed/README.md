@@ -80,10 +80,10 @@ Every variant steals the credit in both modes (checked 11/27 with Chrome 126):
 
 Without fake Honey, the order goes to CREATOR123.
 
-`iframe` and `fetch` open no tab, so a tab-based detector alone won't catch them. CreditGuard needs its cookie check (and, for server mode, reloading the creator's link) for those.
+`iframe` and `fetch` open no tab, so a tab-based detector alone won't catch them. In cookie mode the shop cookie check does. In server mode, `iframe` shows up only as requests and `fetch` only as a change to the network's cookie. See `logger/README.md`.
 
 ## Things to know
 
-- All three sites count as the same "site" to the browser (they share `localhost`), so `SameSite=Lax` cookies are sent from the hidden iframe. On real stores the network and shop are different sites, and browser rules may block the iframe variant.
+- Chrome treats `network.localhost` and `shop.localhost` as different sites (checked with `Sec-Fetch-Site`). In the iframe variant Chrome doesn't store the network's `SameSite=Lax` cookie, but the frame ends up on the shop's own site, so the shop's cookie or session still changes. A real shop that forbids framing could behave differently.
 - Use **Clear credit** on the settings page between runs so an old affiliate doesn't carry over.
 - `data/orders.json` and `config.json` are created and changed while you use the testbed. Both are git-ignored.

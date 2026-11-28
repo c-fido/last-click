@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Checkout Logger",
+  "version": "0.1.0",
+  "description": "Records cookie changes, new tabs and redirects during checkout to show who holds the affiliate credit at each step.",
+  "permissions": [
+    "cookies",
+    "tabs",
+    "webNavigation",
+    "webRequest",
+    "storage",
+    "unlimitedStorage",
+    "management"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Checkout Logger"
+  }
+}

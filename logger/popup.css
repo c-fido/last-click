@@ -1,0 +1,61 @@
+body {
+  width: 260px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.4 "Segoe UI", Arial, sans-serif;
+  color: #1d1d1f;
+}
+
+h1 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.status.recording {
+  color: #c62828;
+}
+
+.count {
+  margin: 2px 0 10px;
+  color: #666;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+button {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+button.primary {
+  background: #1f5fbf;
+  border-color: #1f5fbf;
+  color: #fff;
+}
+
+button.primary.stop {
+  background: #c62828;
+  border-color: #c62828;
+}
+
+.error {
+  color: #c62828;
+}

@@ -5,6 +5,7 @@ import { isCreatorReferral, noteWrite, recordCredit, recordReload } from './reco
 import { detectCookie, detectFrame, detectLanding } from './detect.js';
 import { respond, restoreByHand, stopHiddenTab } from './respond.js';
 import { watchIncidents } from './notify.js';
+import { setUpTabs } from './inject.js';
 import {
   clearIncidents, getCredits, getIncidents, getSettings, loadCache, serialize, setCredits, setSettings,
 } from './store.js';
@@ -17,6 +18,7 @@ async function respondTo(incident) {
 
 loadCache();
 watchIncidents();
+setUpTabs().catch((err) => console.error('[guard]', err));
 
 watchNavigation({
   onMainRequest: (chain) => stopHiddenTab(chain).catch((err) => console.error('[guard]', err)),

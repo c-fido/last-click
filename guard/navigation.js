@@ -3,6 +3,7 @@ import { urlSite } from './shared/sites.js';
 import { claimFrom, withoutHash } from './claims.js';
 
 const TICKET_MS = 15000;
+const SAVED_CLICK_MS = 5000;
 const CLIENT_REDIRECT_MS = 5000;
 const SLACK_MS = 100;
 const FILTER = { urls: ['http://*/*', 'https://*/*'], types: ['main_frame', 'sub_frame'] };
@@ -17,25 +18,44 @@ const windows = new Map();
 const ownTabs = new Map();
 const lastRequest = new Map();
 
-export function addTicket({ href, page, t }, sender) {
-  if (!sender.tab || !/^https?:/.test(href || '')) return;
+function remember({ id, href, page, t }, tabId, sourcePage) {
+  if (!/^https?:/.test(href || '')) return;
   const now = Date.now();
-  const sourcePage = sender.frameId === 0 ? (sender.url || page) : (sender.tab.url || page);
   tickets = tickets.filter((x) => now - x.t < TICKET_MS);
-  tickets.push({ tabId: sender.tab.id, href: withoutHash(href), sourcePage, t: Math.min(t, now) });
+  const known = tickets.find((x) => x.id === id);
+  if (known) {
+    if (tabId != null) Object.assign(known, { tabId, sourcePage });
+    return;
+  }
+  if (now - t < TICKET_MS) tickets.push({ id, tabId, href: withoutHash(href), sourcePage: sourcePage || page, t: Math.min(t, now) });
 }
+
+export function addTicket(click, sender) {
+  if (!sender.tab) return;
+  remember(click, sender.tab.id, (sender.frameId === 0 ? sender.url : sender.tab.url) || click.page);
+}
+
+export const clicksReady = chrome.storage.session.get('lastClick')
+  .then(({ lastClick }) => { if (lastClick) remember(lastClick, null); })
+  .catch((err) => console.error('[guard]', err));
+
+chrome.storage.session.onChanged.addListener(({ lastClick }) => {
+  if (lastClick?.newValue) remember(lastClick.newValue, null);
+});
 
 function findTicket(chain) {
   const own = ownTabs.get(chain.tabId);
   if (own) return { sourcePage: own.sourcePage, own };
   const tabs = [chain.tabId, navSources.get(chain.tabId)];
-  return tickets.find((x) => tabs.includes(x.tabId)
+  return tickets.find((x) => !x.used
     && x.href === chain.urls[0]
-    && Math.abs(chain.start - x.t) < TICKET_MS);
+    && (tabs.includes(x.tabId)
+      ? Math.abs(chain.start - x.t) < TICKET_MS
+      : x.tabId == null && Math.abs(chain.start - x.t) < SAVED_CLICK_MS));
 }
 
 export function isClicked(chain) {
-  return navSources.has(chain.tabId) || tickets.some((x) => x.href === chain.urls[0]);
+  return navSources.has(chain.tabId) || tickets.some((x) => !x.used && x.href === chain.urls[0]);
 }
 
 export const ownTab = (tabId) => ownTabs.get(tabId);
@@ -159,6 +179,7 @@ export function watchNavigation({ onLanding, onFrame, onMainRequest, onOwnLandin
 
     const now = Date.now();
     chain.committedAt = now;
+    await clicksReady;
     let urls = [...chain.urls];
     let sourcePage = null;
     const previous = lastUser.get(d.tabId);
@@ -175,7 +196,7 @@ export function watchNavigation({ onLanding, onFrame, onMainRequest, onOwnLandin
     }
     if (ticket) {
       chain.ticket = ticket;
-      tickets = tickets.filter((x) => x !== ticket);
+      ticket.used = true;
       sourcePage = ticket.sourcePage;
     } else if (previous && d.transitionQualifiers.includes('client_redirect') && now - previous.t < CLIENT_REDIRECT_MS) {
       urls = [...previous.urls, ...urls];

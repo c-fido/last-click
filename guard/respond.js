@@ -1,6 +1,6 @@
 import { urlSite } from './shared/sites.js';
 import { claimFrom } from './claims.js';
-import { hasActiveClaim, isClicked, ownTab, releaseTab, reserveTab, tabState } from './navigation.js';
+import { clicksReady, hasActiveClaim, isClicked, ownTab, releaseTab, reserveTab, tabState } from './navigation.js';
 import { bearsId, cookieSlot, savedCookie } from './record.js';
 import {
   ACTIONABLE, addAction, addSignal, cached, getCredits, getIncidents, getSettings, loadCache, serialize, updateIncident,
@@ -35,6 +35,7 @@ export async function stopHiddenTab(chain) {
   if (chain.stopping || ownTab(chain.tabId)) return;
   const { credits, settings } = cached().credits && cached().settings ? cached() : await loadCache();
   if (!settings.stopTab) return;
+  await clicksReady;
 
   const claim = claimFrom(chain.urls);
   if (!claim) return;

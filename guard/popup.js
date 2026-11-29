@@ -107,5 +107,7 @@ for (const box of document.querySelectorAll('input[name]')) {
   box.addEventListener('change', () => run(() => send('settings', { update: { [box.name]: box.checked } })));
 }
 $('clear').addEventListener('click', () => run(() => send('clearIncidents')));
-chrome.storage.onChanged.addListener(() => run(() => {}));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' || changes.focusIncident) run(() => {});
+});
 run(() => {});

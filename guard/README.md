@@ -8,13 +8,14 @@ Remembers which creator's affiliate link you clicked, detects when something els
 node scripts/sync-shared.js
 ```
 
-Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `guard/`. Reload any tabs that were already open so the click watcher runs in them. After changing the code, click the reload icon on the extension's card.
+Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `guard/`. After changing the code, click the reload icon on the extension's card. Guard puts its click watcher into tabs that are already open when it's loaded, reloaded or switched on.
 
 ## How it works
 
 | Step | What it does |
 |---|---|
 | Record | Saves a credit only if a real mouse or keyboard event on a link started the navigation, the link leads through an affiliate URL, and the page it was on isn't the shop itself. Kept for 30 days |
+| Wake up | Chrome puts Guard to sleep when idle, and a click message is lost if the page leaves before Guard wakes. So the latest link click is also kept in the extension's in-memory storage, and counts for 5 seconds |
 | Snapshot | Saves the affiliate cookies of the shop and the networks in the redirect chain, and which of them the link wrote. Login and session cookies are not saved on purpose |
 | Detect A | A page or frame loads another affiliate's link for a remembered shop, without a recorded click |
 | Detect B | An affiliate cookie that contained the creator's ID no longer does, or a network's cookie changes with no visible request |
@@ -90,6 +91,14 @@ Other checks that passed in both versions:
 - Creator clicks alone cause no notification.
 - Clicking a notification opens the real popup on the right incident (Chrome 158) or a small window (126). An open one is reused (checked in 158).
 
+Checked in Chrome 158 only:
+
+- A creator click is recorded if the tab was open while Guard was reloaded or switched off and on.
+- After these fixes, the matrix and the detection, edge, sleep and popup checks were rerun and gave the same results.
+- Waking from sleep: 5 of 5 creator clicks recorded, plus ctrl-click, middle-click and Enter. Typed links and scripted clicks are not recorded.
+
+Two bugs found by testing by hand and by the checks that followed: tabs open during a reload kept a disconnected click watcher, and a creator click while Guard slept was never recorded. Both made HONEY win. The earlier results used fresh tabs and an awake Guard, so they missed them.
+
 ## Limits
 
 - A hijacker that keeps retrying wins once Guard reaches its limits.
@@ -105,5 +114,6 @@ Other checks that passed in both versions:
 - Opening an affiliate bookmark in the background could be closed as a hidden tab.
 - "Restored" means Guard's fix went through. It can't see the shop's server.
 - Chrome must be allowed to show notifications in Windows.
+- Open problem: in full runs of the notification tests in Chrome 158 (3 of 3), the last notification was created correctly, then Chrome reported it closed by the user before the check. Guard didn't close it. It didn't happen in shorter runs (11 of 11), and the cause is unknown. The incident stays in the popup.
 - Notifications on the Windows desktop are untested. The tests triggered the click event themselves in headless Chrome.
 - Not tested on real stores or with real Honey.

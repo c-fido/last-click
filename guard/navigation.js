@@ -1,5 +1,6 @@
 import { hiddenReasons } from './shared/tabWatcher.js';
-import { withoutHash } from './claims.js';
+import { urlSite } from './shared/sites.js';
+import { claimFrom, withoutHash } from './claims.js';
 
 const TICKET_MS = 15000;
 const CLIENT_REDIRECT_MS = 5000;
@@ -12,6 +13,9 @@ const latestMain = new Map();
 const lastUser = new Map();
 const newTabs = new Map();
 const navSources = new Map();
+const windows = new Map();
+const ownTabs = new Map();
+const lastRequest = new Map();
 
 export function addTicket({ href, page, t }, sender) {
   if (!sender.tab || !/^https?:/.test(href || '')) return;
@@ -22,10 +26,52 @@ export function addTicket({ href, page, t }, sender) {
 }
 
 function findTicket(chain) {
+  const own = ownTabs.get(chain.tabId);
+  if (own) return { sourcePage: own.sourcePage, own };
   const tabs = [chain.tabId, navSources.get(chain.tabId)];
   return tickets.find((x) => tabs.includes(x.tabId)
     && x.href === chain.urls[0]
     && Math.abs(chain.start - x.t) < TICKET_MS);
+}
+
+export function isClicked(chain) {
+  return navSources.has(chain.tabId) || tickets.some((x) => x.href === chain.urls[0]);
+}
+
+export const ownTab = (tabId) => ownTabs.get(tabId);
+
+export function reserveTab(tabId, own) {
+  return new Promise((resolve) => ownTabs.set(tabId, { ...own, resolve }));
+}
+
+export function releaseTab(tabId) {
+  ownTabs.delete(tabId);
+}
+
+export function hasActiveClaim(tabId) {
+  return [...chains.values()].some((c) => c.tabId === tabId && claimFrom(c.urls));
+}
+
+export function tabState(tabId) {
+  const info = newTabs.get(tabId);
+  if (!info || navSources.has(tabId)) return { hidden: [], createdAt: info?.createdAt };
+  return {
+    hidden: hiddenReasons(info.tab, windows.get(info.tab.windowId)),
+    hasOpener: info.tab.openerTabId != null,
+    createdAt: info.createdAt,
+  };
+}
+
+export function visibleChainFor(event, site) {
+  return [...latestMain.values()].some((chain) => event.t >= chain.start
+    && event.t <= chainEnd(chain)
+    && claimFrom(chain.urls)
+    && chain.urls.some((url) => urlSite(url) === site)
+    && tabState(chain.tabId).hidden.length === 0);
+}
+
+export function requestSeen(site, t) {
+  return Math.abs((lastRequest.get(site) ?? -Infinity) - t) < 2000;
 }
 
 function chainEnd(chain) {
@@ -46,15 +92,27 @@ export function userChains() {
     }));
 }
 
-async function reasonsFor(tabId) {
-  const info = newTabs.get(tabId);
-  if (!info || navSources.has(tabId)) return [];
-  return hiddenReasons(info.tab, await info.win);
+async function reasonsFor(tabId, transition) {
+  if (['reload', 'typed', 'auto_bookmark'].includes(transition)) return [];
+  await newTabs.get(tabId)?.win;
+  return tabState(tabId).hidden;
 }
 
-export function watchNavigation({ onLanding, onFrame }) {
+export function watchNavigation({ onLanding, onFrame, onMainRequest, onOwnLanding }) {
+  chrome.windows.onCreated.addListener((win) => windows.set(win.id, win));
+  chrome.windows.onRemoved.addListener((id) => setTimeout(() => windows.delete(id), 5000));
+
   chrome.tabs.onCreated.addListener((tab) => {
-    newTabs.set(tab.id, { tab, win: chrome.windows.get(tab.windowId).catch(() => null) });
+    const win = chrome.windows.get(tab.windowId)
+      .then((w) => { if (!windows.has(w.id)) windows.set(w.id, w); })
+      .catch(() => {});
+    newTabs.set(tab.id, { tab, win, createdAt: Date.now() });
+    const retry = () => {
+      const chain = latestMain.get(tab.id);
+      if (chain && !chain.endedAt) onMainRequest(chain);
+    };
+    retry();
+    win.then(retry);
   });
 
   chrome.tabs.onRemoved.addListener((tabId) => {
@@ -75,9 +133,16 @@ export function watchNavigation({ onLanding, onFrame }) {
       chains.set(d.requestId, chain);
     }
     chain.urls.push(withoutHash(d.url));
-    if (d.type === 'main_frame') latestMain.set(d.tabId, chain);
+    if (d.type === 'main_frame') {
+      latestMain.set(d.tabId, chain);
+      onMainRequest(chain);
+    }
     else onFrame({ tabId: d.tabId, urls: [...chain.urls], t: Date.now() });
   }, FILTER);
+
+  chrome.webRequest.onBeforeRequest.addListener((d) => {
+    if (d.tabId >= 0 && !ownTabs.has(d.tabId)) lastRequest.set(urlSite(d.url), Date.now());
+  }, { urls: FILTER.urls });
 
   const finish = (d) => {
     const chain = chains.get(d.requestId);
@@ -99,7 +164,15 @@ export function watchNavigation({ onLanding, onFrame }) {
     const previous = lastUser.get(d.tabId);
     lastUser.delete(d.tabId);
 
-    const ticket = findTicket(chain);
+    const ticket = chain.ticket || findTicket(chain);
+    if (ticket?.own) {
+      chain.ticket = ticket;
+      lastUser.set(d.tabId, { t: now, urls, sourcePage: ticket.sourcePage });
+      onOwnLanding({
+        urls: previous ? [...previous.urls, ...urls] : urls, sourcePage: ticket.sourcePage, t: now, start: chain.start, tabId: d.tabId,
+      }, ticket.own);
+      return;
+    }
     if (ticket) {
       chain.ticket = ticket;
       tickets = tickets.filter((x) => x !== ticket);
@@ -116,7 +189,8 @@ export function watchNavigation({ onLanding, onFrame }) {
       urls,
       sourcePage,
       t: now,
-      reasons: sourcePage ? [] : await reasonsFor(d.tabId),
+      start: chain.start,
+      reasons: sourcePage ? [] : await reasonsFor(d.tabId, d.transitionType),
       transition: [d.transitionType, ...d.transitionQualifiers].join('+'),
     });
   });

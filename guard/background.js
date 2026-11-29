@@ -1,23 +1,42 @@
 import { watchCookies } from './shared/cookieWatcher.js';
 import { enabledCouponExtensions, watchExtensions } from './shared/extensionWatcher.js';
 import { addTicket, watchNavigation } from './navigation.js';
-import { isCreatorReferral, recordCredit } from './record.js';
+import { isCreatorReferral, noteWrite, recordCredit, recordReload } from './record.js';
 import { detectCookie, detectFrame, detectLanding } from './detect.js';
-import { clearIncidents, getCredits, getIncidents, serialize, setCredits } from './store.js';
+import { respond, restoreByHand, stopHiddenTab } from './respond.js';
+import { watchIncidents } from './notify.js';
+import {
+  clearIncidents, getCredits, getIncidents, getSettings, loadCache, serialize, setCredits, setSettings,
+} from './store.js';
 
 const COOKIE_SETTLE_MS = 300;
 
+async function respondTo(incident) {
+  if (incident) await respond(incident.id);
+}
+
+loadCache();
+watchIncidents();
+
 watchNavigation({
-  onLanding: (landing) => serialize(() => (
-    isCreatorReferral(landing) ? recordCredit(landing) : detectLanding(landing)
-  )),
-  onFrame: (frame) => serialize(() => detectFrame(frame)),
+  onMainRequest: (chain) => stopHiddenTab(chain).catch((err) => console.error('[guard]', err)),
+  onLanding: (landing) => serialize(async () => {
+    if (isCreatorReferral(landing)) return recordCredit(landing);
+    return respondTo(await detectLanding(landing));
+  }),
+  onFrame: (frame) => serialize(async () => respondTo(await detectFrame(frame))),
+  onOwnLanding: (landing, own) => serialize(async () => {
+    if (await recordReload(landing, own)) own.resolve(true);
+  }),
 });
 
 watchCookies((cookie) => {
   if (cookie.removed || !cookie.affiliate) return;
   const event = { ...cookie, t: Date.now() };
-  setTimeout(() => serialize(() => detectCookie(event)), COOKIE_SETTLE_MS);
+  noteWrite(event, event.t);
+  setTimeout(() => serialize(async () => {
+    for (const incident of await detectCookie(event)) await respondTo(incident);
+  }), COOKIE_SETTLE_MS);
 });
 
 async function refreshBadge() {
@@ -37,6 +56,7 @@ const handlers = {
   state: async () => ({
     credits: await getCredits(),
     incidents: await getIncidents(),
+    settings: await getSettings(),
     couponExtensions: await enabledCouponExtensions(),
   }),
   forget: ({ shop }) => serialize(async () => {
@@ -44,6 +64,8 @@ const handlers = {
     delete credits[shop];
     await setCredits(credits);
   }),
+  settings: ({ update }) => serialize(() => setSettings(update)),
+  restore: ({ incidentId }) => serialize(() => restoreByHand(incidentId)),
   clearIncidents: () => serialize(clearIncidents),
 };
 

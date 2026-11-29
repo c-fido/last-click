@@ -1,6 +1,6 @@
 # Affiliate Guard
 
-Remembers which creator's affiliate link you clicked, and reports when something else takes the credit. It detects only; it does not stop or restore anything yet (steps 1.7–1.9).
+Remembers which creator's affiliate link you clicked, detects when something else takes the credit, and tries to give it back.
 
 ## Load it
 
@@ -8,45 +8,102 @@ Remembers which creator's affiliate link you clicked, and reports when something
 node scripts/sync-shared.js
 ```
 
-Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `guard/`. Reload any tabs that were already open so the click watcher runs in them.
+Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `guard/`. Reload any tabs that were already open so the click watcher runs in them. After changing the code, click the reload icon on the extension's card.
 
 ## How it works
 
 | Step | What it does |
 |---|---|
-| Record | Saves a credit only if a real mouse or keyboard event on a link started the navigation, the link leads through an affiliate URL, and the page it was on isn't the shop itself |
-| Snapshot | Saves the affiliate cookies of the shop and the networks in the redirect chain. Login and session cookies are not saved |
+| Record | Saves a credit only if a real mouse or keyboard event on a link started the navigation, the link leads through an affiliate URL, and the page it was on isn't the shop itself. Kept for 30 days |
+| Snapshot | Saves the affiliate cookies of the shop and the networks in the redirect chain, and which of them the link wrote. Login and session cookies are not saved on purpose |
 | Detect A | A page or frame loads another affiliate's link for a remembered shop, without a recorded click |
-| Detect B | A remembered affiliate cookie changes, or a new one from a known network appears |
+| Detect B | An affiliate cookie that contained the creator's ID no longer does, or a network's cookie changes with no visible request |
 | Detect C | A coupon extension is enabled. The icon shows `!` |
+| Respond 1 | Closes a hidden tab that is loading another affiliate's link for a remembered shop |
+| Respond 2 | Puts the creator's cookie back, if the link wrote it and it contains the creator's ID |
+| Respond 3 | Reloads the creator's original link in a background tab, if a cookie can't settle it. Once per incident |
+| Notify | Says what happened once the response has finished. Clicking it opens the incident |
 
-Signals for the same shop within 5 seconds become one incident.
+Each response can be switched off in the popup. **Strict** reloads the link after every incident.
 
-| Confidence | Meaning |
+| Confidence | Meaning | Response |
+|---|---|---|
+| high | A hidden tab, a frame, or the shop's cookie losing the creator's ID with no visible navigation | automatic |
+| likely | A network's cookie changed with no visible request while the shop is the active tab | automatic |
+| possible | A network's cookie changed, but a page may have caused it | Restore button |
+| unverified | A visible page loaded the other link. You may have done it yourself | Restore button |
+
+To avoid endless fights, Guard restores a cookie at most 3 times in 10 seconds and reloads a shop's link at most 3 times a minute. Then it marks the incident "Gave up".
+
+## Notifications
+
+| Message ends with | Meaning |
 |---|---|
-| high | A hidden tab, a frame, or the shop's affiliate cookie changing with no visible navigation |
-| possible | Only the network's cookie changed, so the affected shop is a guess |
-| unverified | A visible page loaded the other link. You may have done it yourself, for example by typing it |
+| Blocked before it reached the shop | The hidden tab was closed in time |
+| Restored | The creator's cookie was put back, or the creator's link was reloaded |
+| Guard could only undo part of it | Something was undone, but the shop may still credit the other affiliate |
+| Not restored | Nothing fixed it, for example because the responses are off |
+| The cookie doesn't hold the creator's ID | Same, and the shop's cookie proves it |
+| Guard hit its retry limit | Guard gave up |
+| Click to review it | A "possible" or "unverified" incident. It's silent and changes nothing until you press Restore |
+
+The name in the message is the other link's affiliate ID. Guard can't see which extension did it. There is one notification per shop at a time, and repeats within 30 seconds make no sound.
+
+Clicking opens the popup in Chrome 127 and later. Older versions get a small window with the same page.
 
 ## Results
 
-Run 11/28 in headless Chrome 126, with a scratch copy of the testbed. Every row gave exactly one incident and kept CREATOR123 as the remembered credit. The order was still paid to HONEY, because Guard doesn't restore yet.
+Run 11/28 in headless Chrome 126 and again in Chrome 158, on a scratch copy of the testbed. Each cell is who the ledger paid, one run per cell per version. Both versions gave the same table. Raw tables: `report/captures/guard-matrix.json` (126) and `guard-matrix-chrome158.json`.
 
-| Variant | Cookie mode | Server mode |
-|---|---|---|
-| bgTab | high | high |
-| popup | high | high |
-| iframe | high | high |
-| fetch | high | possible |
+| Variant / mode | No Guard responses | Close tab only | Restore cookie only | Reload link only | All on |
+|---|---|---|---|---|---|
+| bgTab / cookie | HONEY | CREATOR123 | CREATOR123 | CREATOR123 | CREATOR123 |
+| popup / cookie | HONEY | CREATOR123* | CREATOR123 | CREATOR123 | CREATOR123 |
+| iframe / cookie | HONEY | HONEY | CREATOR123 | CREATOR123 | CREATOR123 |
+| fetch / cookie | HONEY | HONEY | CREATOR123 | CREATOR123 | CREATOR123 |
+| bgTab / server | HONEY | CREATOR123 | HONEY | CREATOR123 | CREATOR123 |
+| popup / server | HONEY | CREATOR123* | HONEY | CREATOR123 | CREATOR123 |
+| iframe / server | HONEY | HONEY | HONEY | CREATOR123 | CREATOR123 |
+| fetch / server | HONEY | HONEY | HONEY | CREATOR123 | CREATOR123 |
 
-No incidents for: buying without fake Honey, clicking a second creator's link, a purchase with no affiliate, ctrl-click, middle-click, new-tab links, keyboard Enter, and a creator link that redirects by script.
+\* Closing the tab is a race. Runs protected by closing alone, out of 5 per mode. Where the versions differ, it's Chrome 126 / Chrome 158:
 
-Attempts to fool it, all caught or ignored: a scripted click, an extension navigating the shop tab, a script navigating it, a hijack link injected into the shop page and clicked, a visible hijack tab, and a background tab with a faked opener. It also detected bgTab, fetch and iframe after Chrome put its worker to sleep.
+| Added network delay | bgTab cookie | bgTab server | popup cookie | popup server |
+|---|---|---|---|---|
+| 0 ms | 5 | 5 | 3 / 5 | 3 / 5 |
+| 50 ms | 5 | 5 | 5 | 5 |
+| 100 ms | 5 | 5 | 5 | 5 |
+| 300 ms | 5 | 5 | 5 | 5 |
+
+Five runs don't show that newer Chrome is safe from the race. In Chrome 126, one "all on" bgTab run at 0 ms lost the race and was fixed by the cookie restore, so closing isn't reliable alone.
+
+Other checks that passed in both versions:
+
+- Nothing is undone when you click a second creator, ctrl-click or middle-click, or type an affiliate link.
+- A ctrl-click Guard couldn't match to a recorded click isn't closed or undone.
+- Two creators, then fake Honey: the second creator is paid.
+- A visible hijack of the shop tab is left alone until you press Restore.
+- A shop whose affiliate cookies change on every page causes no incidents, and a hidden-tab hijack there is undone by reloading the link, even if the shop takes 2.5 s to respond.
+- Both limits stop a hijacker that keeps retrying.
+- bgTab, fetch and iframe are fixed after Chrome put Guard's worker to sleep.
+- The notification's claim matched who was paid in all 8 combinations with every response on, and in 12 runs with one response or none.
+- Creator clicks alone cause no notification.
+- Clicking a notification opens the real popup on the right incident (Chrome 158) or a small window (126). An open one is reused (checked in 158).
 
 ## Limits
 
+- A hijacker that keeps retrying wins once Guard reaches its limits.
+- Guard can't see whether a shop keeps credit on its server. If a shop uses both a cookie and the server, restoring the cookie may not be enough. Strict covers that.
+- Buying within about 2 seconds of the hijack can beat the link reload.
+- A `fetch` hijack is missed if neither the shop's nor the network's cookie reveals it.
+- A hijack that navigates a visible tab isn't undone automatically.
+- If you want cashback or a coupon site to get the credit, Guard may undo that. Switch the responses off first.
+- Reloading an affiliate link on its own resembles cookie stuffing. Guard only does it for a link you clicked.
 - Links opened by a button's script instead of a real link are not recorded.
 - A hijack link injected into a page other than the shop, and clicked by the user, looks like a creator's link.
 - A hijack in the moment the creator's link is loading can end up in the snapshot.
-- A server-mode hijack by `fetch` is invisible if the network sets no cookie.
-- Networks that store click IDs, and the `Generic` cookie rule, may cause false alarms on real stores. Not tested on real stores yet.
+- Opening an affiliate bookmark in the background could be closed as a hidden tab.
+- "Restored" means Guard's fix went through. It can't see the shop's server.
+- Chrome must be allowed to show notifications in Windows.
+- Notifications on the Windows desktop are untested. The tests triggered the click event themselves in headless Chrome.
+- Not tested on real stores or with real Honey.

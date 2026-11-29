@@ -21,8 +21,13 @@ h2 { font-size: 13px; margin: 14px 0 6px; display: flex; justify-content: space-
 .banner,
 .item.possible,
 .item.unverified { border-color: #f28c28; background: #fff4e5; }
+.item.likely,
 .item.high { border-color: #c62828; background: #fdecec; }
 .item strong { display: block; }
 .muted { color: #666; }
 
 button { font: inherit; font-size: 12px; cursor: pointer; }
+
+.action { color: #1b5e20; }
+label { display: block; }
+.item.focused { outline: 2px solid #1a5fb4; }

@@ -4,7 +4,7 @@ Remembers which creator's affiliate link you clicked, detects when something els
 
 ## Load it
 
-```powershell
+```bash
 node scripts/sync-shared.js
 ```
 
@@ -54,7 +54,7 @@ Clicking opens the popup in Chrome 127 and later. Older versions get a small win
 
 ## Results
 
-Run 11/28 in headless Chrome 126 and again in Chrome 158, on a scratch copy of the testbed. Each cell is who the ledger paid, one run per cell per version. Both versions gave the same table. Raw tables: `report/captures/guard-matrix.json` (126) and `guard-matrix-chrome158.json`.
+Run 11/28 in headless Chrome 126 and again in Chrome 158, on a scratch copy of the testbed. Rerun the matrix with `npm run harness matrix` (see the [main README](../README.md#tests)); the other checks below are not in the harness yet. Each cell is who the ledger paid, one run per cell per version. Both versions gave the same table. Raw tables: `report/captures/guard-matrix.json` (126) and `guard-matrix-chrome158.json`.
 
 | Variant / mode | No Guard responses | Close tab only | Restore cookie only | Reload link only | All on |
 |---|---|---|---|---|---|
@@ -76,11 +76,11 @@ Run 11/28 in headless Chrome 126 and again in Chrome 158, on a scratch copy of t
 | 100 ms | 5 | 5 | 5 | 5 |
 | 300 ms | 5 | 5 | 5 | 5 |
 
-Five runs don't show that newer Chrome is safe from the race. In Chrome 126, one "all on" bgTab run at 0 ms lost the race and was fixed by the cookie restore, so closing isn't reliable alone.
+On macOS (12/06, harness, Chrome for Testing 158, no added delay) closing alone lost the race much more often: every close-only cell in the matrix paid HONEY, and a rerun of bgTab / cookie was protected in 1 of 5 runs. All other columns matched the table. Five runs don't show that newer Chrome is safe from the race. In Chrome 126, one "all on" bgTab run at 0 ms lost the race and was fixed by the cookie restore, so closing isn't reliable alone.
 
 Other checks that passed in both versions:
 
-- Nothing is undone when you click a second creator, ctrl-click or middle-click, or type an affiliate link.
+- Nothing is undone when you click a second creator, ctrl-click (⌘-click on macOS) or middle-click, or type an affiliate link.
 - A ctrl-click Guard couldn't match to a recorded click isn't closed or undone.
 - Two creators, then fake Honey: the second creator is paid.
 - A visible hijack of the shop tab is left alone until you press Restore.
@@ -113,7 +113,7 @@ Two bugs found by testing by hand and by the checks that followed: tabs open dur
 - A hijack in the moment the creator's link is loading can end up in the snapshot.
 - Opening an affiliate bookmark in the background could be closed as a hidden tab.
 - "Restored" means Guard's fix went through. It can't see the shop's server.
-- Chrome must be allowed to show notifications in Windows.
+- The operating system must let Chrome show notifications: on macOS in System Settings → Notifications → Google Chrome, on Windows in Settings → System → Notifications.
 - Open problem: in full runs of the notification tests in Chrome 158 (3 of 3), the last notification was created correctly, then Chrome reported it closed by the user before the check. Guard didn't close it. It didn't happen in shorter runs (11 of 11), and the cause is unknown. The incident stays in the popup.
-- Notifications on the Windows desktop are untested. The tests triggered the click event themselves in headless Chrome.
+- Notifications on a real desktop (Windows or macOS) are untested. The tests triggered the click event themselves in headless Chrome.
 - Not tested on real stores or with real Honey.

@@ -29,7 +29,7 @@ function outcome(incident, taken) {
   return { title: 'Hijack blocked', text: 'Blocked before it reached the shop.' };
 }
 
-function describe(incident, taken) {
+export function describe(incident, taken) {
   const [hijacker, creator, shop] = [incident.hijacker, incident.creator, incident.shop].map(clip);
   if (!ACTIONABLE.has(incident.confidence) && incident.actions.length === 0) {
     return {

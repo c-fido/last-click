@@ -6,7 +6,7 @@ A Chrome extension that records everything that can move affiliate credit during
 
 The watcher code lives in `shared/` at the repo root and is copied into `logger/shared/` (git-ignored). Copy it before loading, and again after changing anything in `shared/`:
 
-```powershell
+```bash
 node scripts/sync-shared.js
 ```
 
@@ -22,7 +22,7 @@ Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpack
 
 4. Click **Open timeline** to see the recording.
 
-Rule tests: open `chrome-extension://<logger id>/tests.html`.
+Rule tests: open `chrome-extension://<logger id>/tests.html`, or run `npm run harness logger` from the repo root, which opens it headless and checks the result.
 
 ## What it records
 
@@ -49,7 +49,7 @@ Exports are redacted by default: values of non-affiliate cookies, query paramete
 
 ## Results from each fake Honey variant
 
-Run 11/28 in headless Chrome 126. Exports are in `report/captures/`, screenshots in `report/screenshots/`.
+Run 11/28 in headless Chrome 126. Exports are in `report/captures/`, screenshots in `report/screenshots/`. `npm run harness logger` reruns all of them, including the controls.
 
 | Variant | Mode | Shop cookie change | Network cookie change | Suspicious tab | Hijack request seen |
 |---|---|---|---|---|---|
@@ -69,4 +69,4 @@ No single signal catches all eight:
 - For `fetch` in server mode the timeline still shows the shop's holder as CREATOR123 (inferred) while the ledger pays HONEY.
 - No request from another extension's background script appeared in any run.
 
-Controls: without clicking fake Honey there were no credit changes in either mode, and a ctrl-clicked creator link wasn't flagged as suspicious.
+Controls: without clicking fake Honey there were no credit changes in either mode, and a ctrl-clicked (⌘-clicked on macOS) creator link wasn't flagged as suspicious.

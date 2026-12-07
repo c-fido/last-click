@@ -1,0 +1,11 @@
+{
+  "name": "last-click",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/sync-shared.js && node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+    "harness": "node scripts/sync-shared.js && node scripts/harness.js"
+  },
+  "devDependencies": {
+    "puppeteer": "^26.0.0"
+  }
+}

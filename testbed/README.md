@@ -23,7 +23,7 @@ The green bar at the bottom of every shop page shows who holds the credit right 
 
 ## Start it
 
-```powershell
+```bash
 cd testbed
 npm install
 npm start

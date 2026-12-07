@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Affiliate Guard",
   "version": "0.1.0",
+  "minimum_chrome_version": "116",
   "description": "Remembers which creator's affiliate link you clicked and detects when something else takes the credit.",
   "permissions": ["cookies", "tabs", "webNavigation", "webRequest", "storage", "management", "notifications", "scripting"],
   "host_permissions": ["http://*/*", "https://*/*"],

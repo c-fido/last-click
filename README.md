@@ -13,8 +13,6 @@ This repo reproduces that hijack locally, measures it, and stops it:
 | `shared/` | Watcher and affiliate-rule code used by both extensions. Copied into `guard/shared/` and `logger/shared/` by `scripts/sync-shared.js` |
 | `report/` | Logger exports, screenshots and Guard's result matrices from the test runs |
 
-The presentation writeup is in [`report/presentation.md`](report/presentation.md).
-
 ## Requirements
 
 - Node.js 18 or later (22.12 or later for `npm test` and the harness)

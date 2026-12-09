@@ -61,8 +61,12 @@ Run 11/28 in headless Chrome 126. Exports are in `report/captures/`, screenshots
 | popup | server | no | yes | yes | yes |
 | iframe | server | no | no | no | yes, in a frame |
 | fetch | server | no | yes | no | no |
+| sameTab | cookie | yes | yes | no | yes, in the shop tab |
+| sameTab | server | no | yes | no | yes, in the shop tab |
 
-No single signal catches all eight:
+The `sameTab` rows were added 12/08 (Chrome for Testing 158, macOS). Its hijack is a page navigation in the shop tab, through the extension's `/ext` redirect, like real Honey on Sephora.
+
+No single signal catches all ten:
 
 - In cookie mode, the shop cookie change catches every variant.
 - In server mode, `iframe` shows up only as requests, and `fetch` only as the network's `net_click` cookie changing. A network that set no cookie would leave `fetch` with no signal here.

@@ -14,7 +14,7 @@ const CREATOR = 'http://creator.localhost:3001';
 const SHOP = 'http://shop.localhost:3003';
 const SHOP_API = 'http://127.0.0.1:3003';
 const PORTS = [3001, 3002, 3003];
-const VARIANTS = ['bgTab', 'popup', 'iframe', 'fetch'];
+const VARIANTS = ['bgTab', 'popup', 'iframe', 'fetch', 'sameTab'];
 const MODES = ['cookie', 'server'];
 const RESPONSES = {
   none: { stopTab: false, restoreCookie: false, reloadLink: false, strict: false },

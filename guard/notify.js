@@ -71,7 +71,9 @@ async function notify(id, waits) {
   if (shown.get(id) === message) return;
   shown.set(id, message);
 
-  const newer = incidents.some((i) => i.shop === incident.shop && i.t > incident.t && shown.has(i.id));
+  // The result of a restore you asked for is shown even if a newer incident on the shop already was.
+  const asked = incident.actions.some((a) => a.type === 'requested-by-user');
+  const newer = !asked && incidents.some((i) => i.shop === incident.shop && i.t > incident.t && shown.has(i.id));
   if (newer) return;
   for (const other of incidents) {
     if (other.shop === incident.shop && other.id !== id) chrome.notifications.clear(other.id);

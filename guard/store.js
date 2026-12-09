@@ -68,7 +68,7 @@ export function knownHijack(incidents, shop, slot, claimed) {
 export const clearIncidents = () => chrome.storage.local.set({ incidents: [] });
 
 export function confidence(signals) {
-  if (signals.some((s) => s.kind === 'tab' || s.kind === 'frame')) return 'high';
+  if (signals.some((s) => s.kind === 'tab' || s.kind === 'frame' || s.viaExtension)) return 'high';
   if (signals.some((s) => s.kind === 'navigation' || s.via === 'navigation')) return 'unverified';
   if (signals.some((s) => s.kind === 'cookie' && s.role === 'shop')) return 'high';
   if (signals.some((s) => s.unseen)) return 'likely';

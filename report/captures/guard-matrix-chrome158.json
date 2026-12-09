@@ -10,7 +10,7 @@
   {
     "run": "popup/cookie",
     "none": "HONEY",
-    "stop": "CREATOR123",
+    "stop": "HONEY",
     "cookie": "CREATOR123",
     "reload": "CREATOR123",
     "all": "CREATOR123"
@@ -32,9 +32,17 @@
     "all": "CREATOR123"
   },
   {
+    "run": "sameTab/cookie",
+    "none": "HONEY",
+    "stop": "HONEY",
+    "cookie": "CREATOR123",
+    "reload": "CREATOR123",
+    "all": "CREATOR123"
+  },
+  {
     "run": "bgTab/server",
     "none": "HONEY",
-    "stop": "CREATOR123",
+    "stop": "HONEY",
     "cookie": "HONEY",
     "reload": "CREATOR123",
     "all": "CREATOR123"
@@ -42,7 +50,7 @@
   {
     "run": "popup/server",
     "none": "HONEY",
-    "stop": "CREATOR123",
+    "stop": "HONEY",
     "cookie": "HONEY",
     "reload": "CREATOR123",
     "all": "CREATOR123"
@@ -57,6 +65,14 @@
   },
   {
     "run": "fetch/server",
+    "none": "HONEY",
+    "stop": "HONEY",
+    "cookie": "HONEY",
+    "reload": "CREATOR123",
+    "all": "CREATOR123"
+  },
+  {
+    "run": "sameTab/server",
     "none": "HONEY",
     "stop": "HONEY",
     "cookie": "HONEY",

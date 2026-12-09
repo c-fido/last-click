@@ -5,9 +5,9 @@ import { cookieAffiliate } from '../guard/shared/affiliateRules.js';
 import { describeCookie } from '../guard/shared/cookieWatcher.js';
 import { claimFrom, withoutHash } from '../guard/claims.js';
 import { bearsId, isCreatorReferral, noteWrite, recordCredit } from '../guard/record.js';
-import { detectCookie } from '../guard/detect.js';
+import { detectCookie, detectLanding } from '../guard/detect.js';
 import { respond, unresolved } from '../guard/respond.js';
-import { describe } from '../guard/notify.js';
+import { describe, watchIncidents } from '../guard/notify.js';
 import { addSignal, confidence, getCredits, getIncidents, setSettings } from '../guard/store.js';
 
 const CREATOR_PAGE = 'http://creator.localhost:3001/';
@@ -77,6 +77,16 @@ test('confidence follows the README table', () => {
   assert.equal(confidence([{ kind: 'navigation' }, { kind: 'cookie', role: 'shop' }]), 'unverified');
   assert.equal(confidence([{ kind: 'cookie', role: 'network', unseen: true }]), 'likely');
   assert.equal(confidence([{ kind: 'cookie', role: 'network' }]), 'possible');
+});
+
+test('a visible page sent through Honey\'s redirect is high, any other visible page unverified', async () => {
+  await creatorClick();
+  const landing = (urls, t) => detectLanding({ tabId: 1, urls, reasons: [], t });
+  const hijack = ['http://network.localhost:3002/click?aff=HONEY&dest=x', 'http://shop.localhost:3003/landing?ref=HONEY'];
+  const viaHoney = await landing(['https://o.honey.io/store/163/extension_links?exv=1', ...hijack], Date.now());
+  assert.equal(viaHoney.confidence, 'high');
+  const plain = await landing(hijack, Date.now() + 10000);
+  assert.equal(plain.confidence, 'unverified');
 });
 
 test('addSignal merges signals within 5 seconds and starts over after a reload', async () => {
@@ -183,4 +193,25 @@ test('notification text matches what Guard did', () => {
 
   const odd = describe(incident({ confidence: 'possible', hijacker: `‮${'X'.repeat(60)}` }), false);
   assert.ok(odd.message.startsWith(`${'X'.repeat(39)}… may have replaced`));
+});
+
+test('the result of a restore you asked for is shown after a newer incident on the shop', async () => {
+  watchIncidents();
+  const settle = () => new Promise((resolve) => { setTimeout(resolve, 1700); });
+  // Session from the real Honey run: a visible hijack, then a hidden tab Guard closed, then Restore.
+  const visible = incident({ id: 'visible', t: 1, confidence: 'unverified', signals: [{ kind: 'navigation', tabId: 1 }] });
+  const hidden = incident({
+    id: 'hidden', t: 2, confidence: 'high', signals: [{ kind: 'tab', tabId: 5 }],
+    stop: { tabId: 5, shopReached: false }, actions: [{ type: 'tab-stopped' }],
+  });
+  await chrome.storage.local.set({ incidents: [visible] });
+  await settle();
+  await chrome.storage.local.set({ incidents: [visible, hidden] });
+  await settle();
+  const restored = { ...visible, actions: [{ type: 'requested-by-user' }, { type: 'reload-failed' }] };
+  await chrome.storage.local.set({ incidents: [restored, hidden] });
+  await settle();
+
+  assert.deepEqual(fake.notifications.map((n) => n.id), ['visible', 'hidden', 'visible']);
+  assert.match(fake.notifications.at(-1).message, /Not restored\.$/);
 });

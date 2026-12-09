@@ -29,7 +29,7 @@ Each response can be switched off in the popup. **Strict** reloads the link afte
 
 | Confidence | Meaning | Response |
 |---|---|---|
-| high | A hidden tab, a frame, or the shop's cookie losing the creator's ID with no visible navigation | automatic |
+| high | A hidden tab, a frame, a page sent through a coupon extension's redirect (Honey's `o.honey.io`, or the testbed's `/ext`), or the shop's cookie losing the creator's ID with no visible navigation | automatic |
 | likely | A network's cookie changed with no visible request while the shop is the active tab | automatic |
 | possible | A network's cookie changed, but a page may have caused it | Restore button |
 | unverified | A visible page loaded the other link. You may have done it yourself | Restore button |
@@ -62,10 +62,14 @@ Run 11/28 in headless Chrome 126 and again in Chrome 158, on a scratch copy of t
 | popup / cookie | HONEY | CREATOR123* | CREATOR123 | CREATOR123 | CREATOR123 |
 | iframe / cookie | HONEY | HONEY | CREATOR123 | CREATOR123 | CREATOR123 |
 | fetch / cookie | HONEY | HONEY | CREATOR123 | CREATOR123 | CREATOR123 |
+| sameTab / cookie † | HONEY | HONEY | CREATOR123 | CREATOR123 | CREATOR123 |
 | bgTab / server | HONEY | CREATOR123 | HONEY | CREATOR123 | CREATOR123 |
 | popup / server | HONEY | CREATOR123* | HONEY | CREATOR123 | CREATOR123 |
 | iframe / server | HONEY | HONEY | HONEY | CREATOR123 | CREATOR123 |
 | fetch / server | HONEY | HONEY | HONEY | CREATOR123 | CREATOR123 |
+| sameTab / server † | HONEY | HONEY | HONEY | CREATOR123 | CREATOR123 |
+
+† Added 12/08 after testing real Honey, which sent the visible shop tab through its own redirect. Run on macOS in Chrome for Testing 158 only. Closing a tab can't help, since there's no hidden tab. Guard undoes it on its own because the chain goes through the extension's redirect. In the same run, the close-only column paid HONEY for popup / cookie, bgTab / server and popup / server too (see the macOS note below).
 
 \* Closing the tab is a race. Runs protected by closing alone, out of 5 per mode. Where the versions differ, it's Chrome 126 / Chrome 158:
 
@@ -105,7 +109,7 @@ Two bugs found by testing by hand and by the checks that followed: tabs open dur
 - Guard can't see whether a shop keeps credit on its server. If a shop uses both a cookie and the server, restoring the cookie may not be enough. Strict covers that.
 - Buying within about 2 seconds of the hijack can beat the link reload.
 - A `fetch` hijack is missed if neither the shop's nor the network's cookie reveals it.
-- A hijack that navigates a visible tab isn't undone automatically.
+- A hijack that navigates a visible tab isn't undone automatically, unless it goes through a known coupon extension redirect. Only Honey's `o.honey.io` is known.
 - If you want cashback or a coupon site to get the credit, Guard may undo that. Switch the responses off first.
 - Reloading an affiliate link on its own resembles cookie stuffing. Guard only does it for a link you clicked.
 - Links opened by a button's script instead of a real link are not recorded.

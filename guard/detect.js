@@ -6,6 +6,8 @@ import { requestSeen, userChains, visibleChainFor } from './navigation.js';
 import { bearsId, cookieSlot, isCreatorReferral, savedCookie } from './record.js';
 
 const SETTLE_MS = 5000;
+// Redirects a coupon extension sends a tab through to take the credit (seen with real Honey on Sephora).
+const EXTENSION_REDIRECTS = /^(https?:\/\/o\.honey\.io\/|http:\/\/network\.localhost(:\d+)?\/ext\?)/;
 
 function competingClaim(credits, urls) {
   const claim = claimFrom(urls);
@@ -25,6 +27,7 @@ export async function detectLanding(landing) {
     claimed: found.claim.id,
     reasons: landing.reasons,
     transition: landing.transition,
+    viaExtension: landing.urls.some((url) => EXTENSION_REDIRECTS.test(url)),
   });
 }
 

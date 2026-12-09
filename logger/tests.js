@@ -15,6 +15,8 @@ const urlCases = [
   ['https://amzn.to/3abcd', 'Amazon', null],
   ['https://shop.example.com/?affiliate=partner9', 'Generic', 'partner9'],
   ['https://www.google.com/search?q=laptop', null, null],
+  ['https://www.google.com/pagead/1p-conversion/1/?ref=https%3A%2F%2Fshop.example.com%2Fp%3Fx%3D1', null, null],
+  ['https://pixel.tapad.com/idsync/ex/push?partner_id=2884&partner_url=x', null, null],
   ['https://www.amazon.com/dp/B000', null, null],
   ['chrome://extensions', null, null],
   ['not a url', null, null],

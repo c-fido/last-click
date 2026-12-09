@@ -223,7 +223,12 @@ async function reloadLink(shop, credit) {
   try {
     await chrome.tabs.update(tab.id, { url: credit.originalUrl });
     const ok = await Promise.race([landed, timeout]);
-    if (ok) await waitForLoad(tab.id);
+    if (!ok) {
+      // Where the tab stopped tells a slow network apart from a navigation that never started.
+      const stuck = await chrome.tabs.get(tab.id).catch(() => null);
+      throw new Error(stuck ? `timed out at ${stuck.pendingUrl || stuck.url} (${stuck.status})` : 'the tab was closed');
+    }
+    await waitForLoad(tab.id);
     return ok;
   } finally {
     releaseTab(tab.id);

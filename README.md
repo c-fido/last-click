@@ -50,11 +50,11 @@ The extensions won't load until `sync-shared.js` has run: without `guard/shared/
 4. **Place order**. The commission went to **HONEY**, and the ledger row is red.
 5. Load `guard/` and repeat. Guard's icon shows `!` (a coupon extension is enabled). After **Find coupons**, a notification says what Guard did (for example "Blocked before it reached the shop" or "Restored"), and the order goes to **CREATOR123**.
 
-Switch the hijack method (`bgTab`, `popup`, `iframe`, `fetch`) and where the shop keeps the credit (`cookie`, `server`) on http://shop.localhost:3003/settings. Use **Clear credit** there between runs.
+Switch the hijack method (`bgTab`, `popup`, `iframe`, `fetch`, `sameTab`) and where the shop keeps the credit (`cookie`, `server`) on http://shop.localhost:3003/settings. Use **Clear credit** there between runs.
 
 ## Results
 
-With fake Honey and no Guard, HONEY was paid in all 8 combinations of method and attribution mode. With every Guard response on, CREATOR123 was paid in all 8, in Chrome 126 and Chrome 158. Details, the per-response matrix and the race measurements are in [`guard/README.md`](guard/README.md#results). What each hijack looks like from the browser is in [`logger/README.md`](logger/README.md#results-from-each-fake-honey-variant).
+With fake Honey and no Guard, HONEY was paid in all 8 combinations of method and attribution mode. With every Guard response on, CREATOR123 was paid in all 8, in Chrome 126 and Chrome 158. The same holds for `sameTab`, the method real Honey used on Sephora (checked in Chrome 158 only). Details, the per-response matrix and the race measurements are in [`guard/README.md`](guard/README.md#results). What each hijack looks like from the browser is in [`logger/README.md`](logger/README.md#results-from-each-fake-honey-variant).
 
 ## Tests
 
@@ -72,7 +72,7 @@ npm install
 npm run harness
 ```
 
-The harness reruns the end-to-end proof in headless Chrome. It runs the affiliate rule tests in `logger/tests.html`. It makes the Logger exports and screenshots for every fake Honey variant and the controls. It builds Guard's result matrix (5 response settings × 8 variant/mode combinations, a fresh browser for each run). It starts its own scratch copy of the testbed, so stop yours first (ports 3001–3003). It fails if HONEY isn't paid without Guard, or CREATOR123 isn't paid with every Guard response on. It takes about 10 minutes. `npm run harness logger` or `npm run harness matrix` runs one half.
+The harness reruns the end-to-end proof in headless Chrome. It runs the affiliate rule tests in `logger/tests.html`. It makes the Logger exports and screenshots for every fake Honey variant and the controls. It builds Guard's result matrix (5 response settings × 10 variant/mode combinations, a fresh browser for each run). It starts its own scratch copy of the testbed, so stop yours first (ports 3001–3003). It fails if HONEY isn't paid without Guard, or CREATOR123 isn't paid with every Guard response on. It takes about 13 minutes. `npm run harness logger` or `npm run harness matrix` runs one half.
 
 Results go into `report/` and replace the committed ones, so `git diff` shows what changed. Pass `--out <dir>` to write somewhere else. The matrix file is named after the Chrome version, e.g. `guard-matrix-chrome158.json`.
 

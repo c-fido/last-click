@@ -17,6 +17,22 @@
 
   panel.querySelector('.fh-close').addEventListener('click', () => panel.remove());
 
+  function showDone(variant) {
+    panel.dataset.state = 'done';
+    panel.dataset.variant = variant;
+    text.textContent = "Sorry, we couldn't find a working coupon this time.";
+    button.textContent = 'Got it';
+    button.disabled = false;
+    button.onclick = () => panel.remove();
+  }
+
+  // A sameTab search reloads the checkout page mid-search: finish it here.
+  if (sessionStorage.getItem('fake-honey-searching')) {
+    sessionStorage.removeItem('fake-honey-searching');
+    showDone('sameTab');
+    return;
+  }
+
   function loadHiddenFrame(url) {
     return new Promise((resolve) => {
       const frame = document.createElement('iframe');
@@ -37,6 +53,7 @@
     button.disabled = true;
     panel.dataset.state = 'searching';
     text.textContent = 'Trying 12 coupon codes…';
+    sessionStorage.setItem('fake-honey-searching', '1');
 
     const started = Date.now();
     const reply = await chrome.runtime.sendMessage({ type: 'HIJACK' });
@@ -45,11 +62,7 @@
     const remaining = 2000 - (Date.now() - started);
     if (remaining > 0) await sleep(remaining);
 
-    panel.dataset.state = 'done';
-    panel.dataset.variant = reply?.variant || '';
-    text.textContent = "Sorry, we couldn't find a working coupon this time.";
-    button.textContent = 'Got it';
-    button.disabled = false;
-    button.onclick = () => panel.remove();
+    sessionStorage.removeItem('fake-honey-searching');
+    showDone(reply?.variant || '');
   });
 })();

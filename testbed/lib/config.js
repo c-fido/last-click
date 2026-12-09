@@ -3,7 +3,7 @@ const path = require('path');
 
 const FILE = path.join(__dirname, '..', 'config.json');
 
-const VARIANTS = ['bgTab', 'popup', 'iframe', 'fetch'];
+const VARIANTS = ['bgTab', 'popup', 'iframe', 'fetch', 'sameTab'];
 const ATTRIBUTION_MODES = ['cookie', 'server'];
 const DEFAULTS = { variant: 'bgTab', attribution: 'cookie' };
 

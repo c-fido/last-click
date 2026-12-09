@@ -20,7 +20,7 @@ function el(tag, text, className) {
 function describeSignal(s) {
   if (s.kind === 'tab') return `Hidden tab (${s.reasons.join(', ')})`;
   if (s.kind === 'frame') return 'Frame inside a page';
-  if (s.kind === 'navigation') return 'Page navigation without a recorded click';
+  if (s.kind === 'navigation') return s.viaExtension ? "Page sent through a coupon extension's link" : 'Page navigation without a recorded click';
   return `${s.role} cookie ${s.name} ${s.isNew ? 'added' : 'changed'} on ${s.domain}`;
 }
 
@@ -31,7 +31,7 @@ function describeAction(a) {
     case 'cookie-removed': return `Removed the added ${a.name}`;
     case 'cookie-failed': return `Couldn't restore ${a.name}: ${a.error}`;
     case 'link-reloaded': return "Reloaded the creator's link";
-    case 'reload-failed': return "Couldn't reload the creator's link";
+    case 'reload-failed': return `Couldn't reload the creator's link${a.error ? `: ${a.error}` : ''}`;
     case 'contested': return `Gave up: ${a.reason}`;
     case 'requested-by-user': return 'You asked to restore';
     default: return a.type;

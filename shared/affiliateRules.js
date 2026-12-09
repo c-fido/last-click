@@ -6,7 +6,7 @@ export const PARAM_RULES = [
   { network: 'Awin', params: ['awc'] },
   { network: 'Rakuten', params: ['ranSiteID', 'ranEAID', 'ranMID'] },
   { network: 'ShareASale', params: ['sscid'] },
-  { network: 'Generic', params: ['aff', 'affid', 'aff_id', 'affiliate', 'affiliate_id', 'partner_id', 'ref', 'ref_id'] },
+  { network: 'Generic', params: ['aff', 'affid', 'aff_id', 'affiliate', 'affiliate_id', 'ref', 'ref_id'] },
 ];
 
 export const HOST_RULES = [
@@ -44,7 +44,8 @@ export function matchAffiliate(rawUrl) {
     if (rule.host && !rule.host.test(host)) continue;
     for (const param of rule.params) {
       const id = url.searchParams.get(param);
-      if (id) return { network: rule.network, param, id };
+      // A full URL is a tracking pixel's page reference (e.g. Google's ref=), not an affiliate ID.
+      if (id && !/^https?:\/\//i.test(id)) return { network: rule.network, param, id };
     }
   }
   for (const rule of HOST_RULES) {

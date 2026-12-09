@@ -49,6 +49,9 @@ app.get('/click', (req, res) => {
   res.redirect(302, dest.toString());
 });
 
+// Stand-in for a coupon extension's own redirect (real Honey uses o.honey.io): forwards to the affiliate link.
+app.get('/ext', (req, res) => res.redirect(302, req.url.replace(/^\/ext/, '/click')));
+
 app.get('/clicks', (req, res) => {
   res.json(clicks);
 });

@@ -59,6 +59,7 @@ Set these on http://shop.localhost:3003/settings. They're saved to `config.json`
 | `popup` | Same, in a tiny unfocused popup window |
 | `iframe` | Loads the link in a hidden, zero-size iframe on the checkout page |
 | `fetch` | Requests the link from the extension's background script. No tab or frame at all |
+| `sameTab` | Sends the checkout tab itself through the extension's redirect (`network.localhost:3002/ext`, standing in for Honey's `o.honey.io`), then the network link, then back to checkout. What real Honey did on Sephora |
 
 | Attribution mode | Where the shop keeps the credit |
 |---|---|
@@ -77,6 +78,7 @@ Every variant steals the credit in both modes (checked 11/27 with Chrome 126):
 | popup | HONEY | HONEY | yes |
 | iframe | HONEY | HONEY | no |
 | fetch | HONEY | HONEY | no |
+| sameTab | HONEY | HONEY | no, the checkout tab itself is sent away (added 12/08, Chrome 158) |
 
 Without fake Honey, the order goes to CREATOR123.
 

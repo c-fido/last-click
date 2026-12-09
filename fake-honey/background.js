@@ -3,10 +3,10 @@ const NETWORK = 'http://network.localhost:3002';
 const HIJACK_AFF = 'HONEY';
 const CLOSE_TIMEOUT_MS = 5000;
 
-const hijackUrl = () => {
+const hijackUrl = (dest = `${SHOP}/landing`) => {
   const url = new URL('/click', NETWORK);
   url.searchParams.set('aff', HIJACK_AFF);
-  url.searchParams.set('dest', `${SHOP}/landing`);
+  url.searchParams.set('dest', dest);
   return url.toString();
 };
 
@@ -59,6 +59,13 @@ const hijackers = {
   async fetch() {
     await fetch(hijackUrl(), { credentials: 'include' });
   },
+
+  // What real Honey did on Sephora: the visible tab goes through the extension's redirect and back.
+  async sameTab(tabId) {
+    const url = new URL(hijackUrl(`${SHOP}/landing?next=/checkout`));
+    url.pathname = '/ext';
+    await chrome.tabs.update(tabId, { url: url.toString() });
+  },
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -71,7 +78,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return;
     }
     try {
-      await (hijackers[variant] || hijackers.bgTab)();
+      await (hijackers[variant] || hijackers.bgTab)(sender.tab.id);
       sendResponse({ variant, ok: true });
     } catch (err) {
       sendResponse({ variant, ok: false, error: String(err) });

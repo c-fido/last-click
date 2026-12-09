@@ -60,7 +60,7 @@ app.get('/landing', (req, res) => {
       console.log(`[shop] ${AFF_COOKIE} set to ${ref}`);
     }
   }
-  res.redirect(302, '/product');
+  res.redirect(302, req.query.next === '/checkout' ? '/checkout' : '/product');
 });
 
 app.get('/config', (req, res) => res.json(readConfig()));
@@ -80,7 +80,7 @@ app.get('/settings', (req, res) => {
       <select name="attribution" id="attribution">${options(ATTRIBUTION_MODES, config.attribution)}</select></label></p>
     <button class="btn" id="save-settings">Save</button>
   </form>
-  <p class="muted">bgTab: background tab · popup: tiny popup window · iframe: hidden frame on the checkout page · fetch: request from the extension, no tab.<br>
+  <p class="muted">bgTab: background tab · popup: tiny popup window · iframe: hidden frame on the checkout page · fetch: request from the extension, no tab · sameTab: the checkout tab itself goes through the extension's redirect, like real Honey.<br>
   cookie: credit comes from the aff_id cookie · server: credit is stored in the server session, the browser only holds shop_sid.</p>
 </div>
 <div class="card">

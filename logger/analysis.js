@@ -162,6 +162,9 @@ export function describeEvent(e) {
   }
 }
 
+// Exports keep coupon extensions and Affiliate Guard, so a reader can tell whether Guard was running.
+const keepExtension = (x) => x.couponLike || x.name === 'Affiliate Guard';
+
 const mask = (value) => (value ? `[redacted ${String(value).length} chars]` : value);
 
 export function redactUrl(raw) {
@@ -204,9 +207,9 @@ export function redactEvent(event) {
     e.cookies = event.cookies.map((h) => redactHeader(h, host));
   }
   if (e.type === 'session-start') {
-    e.extensions = (event.extensions || []).filter((x) => x.couponLike);
+    e.extensions = (event.extensions || []).filter(keepExtension);
   }
-  if (e.type.startsWith('extension-') && !e.couponLike) {
+  if (e.type.startsWith('extension-') && !keepExtension(e)) {
     return { seq: e.seq, t: e.t, dt: e.dt, type: e.type, name: '[redacted]' };
   }
   return e;

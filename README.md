@@ -82,7 +82,7 @@ Results go into `report/` and replace the committed ones, so `git diff` shows wh
 
 Works end to end on the testbed. Not finished:
 
-- **Not tested on real stores or with real Honey.** The affiliate rules cover Amazon, CJ, Impact, Awin, Rakuten, ShareASale and generic `aff`/`ref` parameters, but only the testbed has been run.
+- **Only tested on one store with Honey** It was tested on Sephora through NBC's affiliate link using Rakuten.
 - **Open problem:** in long notification test runs Chrome reported Guard's last notification closed by the user. Cause unknown. See [`guard/README.md`](guard/README.md#limits) for this and the other known limits.
 - The harness covers the matrix and the Logger exports. Guard's other checks (races with added network delay, sleep, edge cases, notifications) were run by scripts that aren't in this repo.
 - On macOS, allow Chrome to show notifications in System Settings → Notifications.
